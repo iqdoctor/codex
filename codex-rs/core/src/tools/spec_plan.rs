@@ -1456,6 +1456,7 @@ fn add_collaboration_tools(context: &CoreToolPlanContext<'_>, registry: &mut Too
                             available_models: turn_context.available_models.clone(),
                             expose_service_tier,
                             multi_agent_version: turn_context.multi_agent_version,
+                            message_delivery: turn_context.config.multi_agent_v2.message_delivery,
                             model_catalog_in_context: turn_context
                                 .config
                                 .features
@@ -1487,7 +1488,9 @@ fn add_collaboration_tools(context: &CoreToolPlanContext<'_>, registry: &mut Too
             if !turn_context.config.multi_agent_v2.disable_direct_message {
                 registry.register_trusted_with_native_review(
                     multi_agent_v2_handler(
-                        SendMessageHandlerV2,
+                        SendMessageHandlerV2::new(
+                            turn_context.config.multi_agent_v2.message_delivery,
+                        ),
                         tool_namespace,
                         model_messages.multi_agent_tool_description_override("send_message"),
                         model_messages.multi_agent_tool_parameters_override("send_message"),
@@ -1497,7 +1500,9 @@ fn add_collaboration_tools(context: &CoreToolPlanContext<'_>, registry: &mut Too
                 );
                 registry.register_trusted_with_native_review(
                     multi_agent_v2_handler(
-                        FollowupTaskHandlerV2,
+                        FollowupTaskHandlerV2::new(
+                            turn_context.config.multi_agent_v2.message_delivery,
+                        ),
                         tool_namespace,
                         model_messages.multi_agent_tool_description_override("followup_task"),
                         model_messages.multi_agent_tool_parameters_override("followup_task"),
@@ -1548,6 +1553,7 @@ fn add_collaboration_tools(context: &CoreToolPlanContext<'_>, registry: &mut Too
                 SpawnAgentHandler::new(SpawnAgentToolOptions {
                     available_models: turn_context.available_models.clone(),
                     multi_agent_version: turn_context.multi_agent_version,
+                    message_delivery: codex_features::MultiAgentV2MessageDelivery::Encrypted,
                     model_catalog_in_context: turn_context
                         .config
                         .features

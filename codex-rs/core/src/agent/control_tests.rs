@@ -1810,7 +1810,7 @@ async fn cold_resume_with_thread_instructions_preserves_lazy_v2_child_inheritanc
             Arc::make_mut(&mut Arc::make_mut(&mut issuing_step).settings),
             |selected| selected.request_country = issuing_country,
         );
-        SendMessageHandler
+        SendMessageHandler::default()
             .handle(ToolInvocation {
                 session: Arc::clone(session),
                 turn,

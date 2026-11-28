@@ -12988,6 +12988,7 @@ async fn multi_agent_v2_config_from_feature_table() -> std::io::Result<()> {
         codex_home.path().join(CONFIG_TOML_FILE),
         r#"[features.multi_agent_v2]
 enabled = true
+message_delivery = "plaintext"
 max_concurrent_threads_per_session = 5
 min_wait_timeout_ms = 2500
 max_wait_timeout_ms = 120000
@@ -13020,6 +13021,10 @@ max_concurrent_threads_per_session = 9
         .await?;
 
     assert!(config.features.enabled(Feature::MultiAgentV2));
+    assert_eq!(
+        config.multi_agent_v2.message_delivery,
+        codex_features::MultiAgentV2MessageDelivery::Plaintext
+    );
     assert_eq!(config.multi_agent_v2.max_concurrent_threads_per_session, 5);
     assert_eq!(config.multi_agent_v2.min_wait_timeout_ms, 2500);
     assert_eq!(config.multi_agent_v2.max_wait_timeout_ms, 120000);
@@ -13090,6 +13095,10 @@ enabled = true
     assert_eq!(
         config.multi_agent_v2,
         resolve_multi_agent_v2_config(&ConfigToml::default())
+    );
+    assert_eq!(
+        config.multi_agent_v2.message_delivery,
+        codex_features::MultiAgentV2MessageDelivery::Encrypted
     );
     assert_eq!(
         (

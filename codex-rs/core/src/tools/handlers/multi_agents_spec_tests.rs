@@ -1,4 +1,5 @@
 use super::*;
+use codex_features::MultiAgentV2MessageDelivery;
 use codex_tools::JsonSchemaPrimitiveType;
 use codex_tools::JsonSchemaType;
 use pretty_assertions::assert_eq;
@@ -72,6 +73,28 @@ fn spawn_agent_tool_v2_requires_task_name() {
         output_schema.expect("spawn_agent output schema").to_value()["required"],
         json!(["task_name", "nickname"])
     );
+}
+
+#[test]
+fn plaintext_delivery_omits_encrypted_schema_marker_for_all_v2_messages() {
+    let mut options = SpawnAgentToolOptions::default();
+    options.message_delivery = MultiAgentV2MessageDelivery::Plaintext;
+    let ToolSpec::Function(spawn) = create_spawn_agent_tool_v2(options, None) else {
+        panic!("spawn_agent should be a function tool");
+    };
+    let spawn_message = spawn.parameters.properties.unwrap()["message"].encrypted;
+    assert_eq!(spawn_message, None);
+
+    for tool in [
+        create_send_message_tool(MultiAgentV2MessageDelivery::Plaintext),
+        create_followup_task_tool(MultiAgentV2MessageDelivery::Plaintext),
+    ] {
+        let ToolSpec::Function(tool) = tool else {
+            panic!("message tools should be function tools");
+        };
+        let message = tool.parameters.properties.unwrap()["message"].encrypted;
+        assert_eq!(message, None);
+    }
 }
 
 #[test]
@@ -249,7 +272,7 @@ fn send_message_tool_requires_message_and_has_no_output_schema() {
         parameters,
         output_schema,
         ..
-    }) = create_send_message_tool()
+    }) = create_send_message_tool(MultiAgentV2MessageDelivery::Encrypted)
     else {
         panic!("send_message should be a function tool");
     };
@@ -292,7 +315,7 @@ fn followup_task_tool_requires_message_and_has_no_output_schema() {
         parameters,
         output_schema,
         ..
-    }) = create_followup_task_tool()
+    }) = create_followup_task_tool(MultiAgentV2MessageDelivery::Encrypted)
     else {
         panic!("followup_task should be a function tool");
     };

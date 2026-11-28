@@ -450,6 +450,21 @@ pub struct MultiAgentV2ConfigToml {
     pub message_board_remote: Option<RemoteMessageBoardConfigToml>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub non_code_mode_only: Option<bool>,
+    /// Delivery mode for V2 inter-agent messages. Plaintext is intended only for
+    /// debugging and may expose task content in session logs and to the provider.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub message_delivery: Option<MultiAgentV2MessageDelivery>,
+}
+
+/// Controls whether V2 inter-agent messages use the provider's encrypted-content path.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, Default, PartialEq, Eq, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum MultiAgentV2MessageDelivery {
+    /// Keep messages on the encrypted-content path (the default).
+    #[default]
+    Encrypted,
+    /// Send readable messages for local debugging; session logs may contain task content.
+    Plaintext,
 }
 
 impl FeatureConfig for MultiAgentV2ConfigToml {

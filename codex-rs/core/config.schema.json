@@ -3586,6 +3586,10 @@
           ],
           "description": "Use a session-scoped remote board instead of local storage."
         },
+        "message_delivery": {
+          "$ref": "#/definitions/MultiAgentV2MessageDelivery",
+          "description": "Delivery mode for V2 inter-agent messages. Plaintext is intended only for debugging and may expose task content in session logs and to the provider."
+        },
         "min_wait_timeout_ms": {
           "format": "int64",
           "maximum": 3600000.0,
@@ -3631,6 +3635,25 @@
         }
       },
       "type": "object"
+    },
+    "MultiAgentV2MessageDelivery": {
+      "description": "Controls whether V2 inter-agent messages use the provider's encrypted-content path.",
+      "oneOf": [
+        {
+          "description": "Keep messages on the encrypted-content path (the default).",
+          "enum": [
+            "encrypted"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Send readable messages for local debugging; session logs may contain task content.",
+          "enum": [
+            "plaintext"
+          ],
+          "type": "string"
+        }
+      ]
     },
     "NetworkDomainPermissionToml": {
       "enum": [

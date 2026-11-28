@@ -906,6 +906,7 @@ hide_spawn_agent_metadata = true
 expose_spawn_agent_model_overrides = true
 expose_spawn_agent_service_tier = true
 wait_agent_enabled = false
+message_delivery = "plaintext"
 disable_native_tools = true
 disable_direct_message = true
 message_board_in_memory = true
@@ -938,6 +939,7 @@ non_code_mode_only = true
             expose_spawn_agent_model_overrides: Some(true),
             expose_spawn_agent_service_tier: Some(true),
             wait_agent_enabled: Some(false),
+            message_delivery: Some(crate::MultiAgentV2MessageDelivery::Plaintext),
             interrupt_at_item_boundary: None,
             disable_native_tools: Some(true),
             disable_direct_message: Some(true),

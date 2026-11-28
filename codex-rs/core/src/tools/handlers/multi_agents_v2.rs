@@ -13,6 +13,7 @@ use crate::tools::handlers::parse_arguments;
 use crate::tools::registry::CoreToolRuntime;
 use crate::tools::registry::ToolExecutor;
 use codex_code_mode::CodeModeToolResult;
+use codex_features::MultiAgentV2MessageDelivery;
 use codex_protocol::items::CollabAgentTool;
 use codex_protocol::items::CollabAgentToolCallItem;
 use codex_protocol::items::CollabAgentToolCallStatus;
@@ -54,14 +55,47 @@ pub(crate) async fn emit_sub_agent_activity(
 fn agent_message_from_tool(
     message: String,
     source: &crate::tools::context::ToolCallSource,
+    delivery: MultiAgentV2MessageDelivery,
 ) -> AgentMessage {
-    if matches!(
-        source,
-        crate::tools::context::ToolCallSource::DirectPlaintextMessage
-            | crate::tools::context::ToolCallSource::CodeMode { .. }
-    ) {
+    if delivery == MultiAgentV2MessageDelivery::Plaintext
+        || matches!(
+            source,
+            crate::tools::context::ToolCallSource::DirectPlaintextMessage
+                | crate::tools::context::ToolCallSource::CodeMode { .. }
+        )
+    {
         AgentMessage::Plaintext(message)
     } else {
         AgentMessage::Encrypted(message)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::agent_message_from_tool;
+    use crate::agent::types::AgentMessage;
+    use crate::tools::context::ToolCallSource;
+    use codex_features::MultiAgentV2MessageDelivery;
+
+    #[test]
+    fn plaintext_mode_delivers_readable_message_as_plaintext() {
+        let message = agent_message_from_tool(
+            "inspect child task".to_string(),
+            &ToolCallSource::Direct,
+            MultiAgentV2MessageDelivery::Plaintext,
+        );
+
+        assert!(matches!(message, AgentMessage::Plaintext(text) if text == "inspect child task"));
+    }
+
+    #[test]
+    fn encrypted_mode_keeps_direct_tool_message_encrypted() {
+        let message = agent_message_from_tool(
+            "opaque payload".to_string(),
+            &ToolCallSource::Direct,
+            MultiAgentV2MessageDelivery::Encrypted,
+        );
+
+        assert!(matches!(message, AgentMessage::Encrypted(text) if text == "opaque payload"));
     }
 }

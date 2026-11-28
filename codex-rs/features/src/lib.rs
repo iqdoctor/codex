@@ -33,6 +33,7 @@ pub use feature_configs::GuardianV3ConfigToml;
 pub use feature_configs::GuardianV3HousekeeperConfigToml;
 pub use feature_configs::GuardianV3ReviewerConfigToml;
 pub use feature_configs::MultiAgentV2ConfigToml;
+pub use feature_configs::MultiAgentV2MessageDelivery;
 pub use feature_configs::NetworkProxyConfigToml;
 pub use feature_configs::NetworkProxyDomainPermissionToml;
 pub use feature_configs::NetworkProxyModeToml;

@@ -46,16 +46,20 @@ pub(super) fn multi_agent_v2_handler(
                     }
                 }
             }
-            // Argument transport requires these markers even without server encryption config.
+            // Keep transport annotations from the bundled schema authoritative. In particular,
+            // an opt-in plaintext mode must not be re-encrypted by a catalog override.
             for (name, schema) in *properties {
-                if schema.encrypted == Some(true) {
-                    let property = parameters
-                        .properties
-                        .as_mut()
-                        .and_then(|properties| properties.get_mut(&name))
-                        .ok_or("schema omits an encrypted parameter")?;
-                    property.encrypted = Some(true);
-                }
+                let Some(property) = parameters
+                    .properties
+                    .as_mut()
+                    .and_then(|properties| properties.get_mut(&name))
+                else {
+                    if schema.encrypted == Some(true) {
+                        return Err("schema omits an encrypted parameter");
+                    }
+                    continue;
+                };
+                property.encrypted = schema.encrypted;
             }
         }
         Ok(parameters)
